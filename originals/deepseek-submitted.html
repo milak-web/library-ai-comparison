@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athenaeum — Library Manager</title>
+<style>
+  :root{
+    --bg:#f7f5ef;
+    --surface:#fffdf9;
+    --ink:#16241f;
+    --muted:#6d7b75;
+    --line:#e4dfd3;
+    --accent:#2e6b58;
+    --accent-dark:#255c4b;
+    --danger:#a83a2c;
+    --radius:14px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:700}
+  .hidden{display:none !important}
+  .dot{opacity:.45;margin:0 2px}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+    padding:12px 28px;
+    background:rgba(247,245,239,.88);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:40px;height:40px;border-radius:12px;flex:none;
+    background:linear-gradient(140deg,#2e6b58,#173a30);
+    color:#fff;display:grid;place-items:center;
+    font-family:Georgia,serif;font-size:21px;font-weight:700;
+    box-shadow:0 4px 12px -4px rgba(46,107,88,.7);
+  }
+  .brand h1{margin:0;font-size:17px;line-height:1.15;letter-spacing:-.01em}
+  .brand p{margin:0;font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+  .tabs{
+    display:flex;gap:3px;margin-left:auto;
+    background:#ece7db;padding:4px;border-radius:12px;
+  }
+  .tab{
+    border:0;background:transparent;cursor:pointer;font:inherit;
+    font-size:13.5px;font-weight:600;color:var(--muted);
+    padding:8px 16px;border-radius:9px;
+    display:flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(22,36,31,.12)}
+  .pill{
+    background:var(--accent);color:#fff;font-size:11px;font-weight:700;
+    padding:1px 7px;border-radius:999px;min-width:19px;text-align:center;
+  }
+  .pill.alert{background:var(--danger)}
+
+  /* ---------- Layout ---------- */
+  main{max-width:1180px;margin:0 auto;padding:26px 28px 70px}
+  .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .view-head h2{margin:0;font-size:26px;letter-spacing:-.01em}
+  .view-head .sub{margin:5px 0 0;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;align-items:center}
+  .search{position:relative;flex:1;min-width:230px}
+  .search input{
+    width:100%;padding:11px 14px 11px 38px;border-radius:11px;
+    border:1px solid var(--line);background:#fff;font:inherit;font-size:14px;
+    outline:none;transition:.15s;color:var(--ink);
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,107,88,.13)}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  select{
+    font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);
+    padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+    background:#fff;cursor:pointer;outline:none;
+  }
+  select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,107,88,.13)}
+  .segmented{display:flex;background:#ece7db;border-radius:11px;padding:4px;gap:2px}
+  .segmented button{
+    border:0;background:transparent;cursor:pointer;font:inherit;
+    font-size:13px;font-weight:600;color:var(--muted);
+    padding:8px 13px;border-radius:8px;transition:.15s;white-space:nowrap;
+  }
+  .segmented button:hover{color:var(--ink)}
+  .segmented button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(22,36,31,.1)}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font:inherit;font-weight:600;font-size:13.5px;
+    border-radius:9px;border:1px solid transparent;
+    padding:9px 15px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:6px;
+    transition:.15s;white-space:nowrap;
+  }
+  .btn.primary{background:var(--accent);color:#fff}
+  .btn.primary:hover:not(:disabled){background:var(--accent-dark)}
+  .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn.ghost:hover:not(:disabled){background:#f3f0e8}
+  .btn.danger{background:#fdeeec;color:var(--danger);border-color:#f3d3ce}
+  .btn.danger:hover:not(:disabled){background:#fbe1dd}
+  .btn.sm{padding:6px 11px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .icon-btn{
+    border:0;background:#f1ede3;width:30px;height:30px;border-radius:9px;
+    cursor:pointer;color:var(--muted);font-size:13px;display:grid;place-items:center;flex:none;
+  }
+  .icon-btn:hover{background:#e7e2d5;color:var(--ink)}
+
+  /* ---------- Chips ---------- */
+  .chip{
+    font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;
+    letter-spacing:.01em;white-space:nowrap;display:inline-block;
+  }
+  .chip.ok{background:#e4f2ec;color:#1f6b52}
+  .chip.danger{background:#fbe9e7;color:var(--danger)}
+  .chip.warn{background:#fdf1d8;color:#8a5d00}
+  .chip.muted{background:#eeeae0;color:var(--muted)}
+
+  /* ---------- Book grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:18px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:transform .16s, box-shadow .16s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 10px 28px -16px rgba(22,36,31,.4)}
+  .cover{position:relative;height:112px;display:flex;align-items:flex-end;padding:12px 14px;overflow:hidden}
+  .cover .mono{
+    position:absolute;right:-4px;top:-20px;
+    font-family:Georgia,serif;font-size:92px;line-height:1;font-weight:700;
+    color:rgba(255,255,255,.14);user-select:none;
+  }
+  .cover-genre{
+    font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;
+    color:rgba(255,255,255,.95);background:rgba(0,0,0,.2);
+    padding:4px 9px;border-radius:999px;backdrop-filter:blur(4px);
+  }
+  .card-body{padding:13px 15px 15px;display:flex;flex-direction:column;flex:1;gap:2px}
+  .card-title{
+    margin:0;font-size:16.5px;line-height:1.28;letter-spacing:-.01em;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-author{margin:0;font-size:13px;color:var(--muted);font-weight:600}
+  .card-desc{
+    margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .card-meta{margin:9px 0 0;font-size:11.5px;color:#93a09a;font-weight:600;letter-spacing:.02em}
+  .card-foot{
+    margin-top:auto;padding-top:13px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+
+  /* ---------- Loans ---------- */
+  .loan{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;margin-bottom:10px;
+  }
+  .loan-main{display:flex;gap:14px;align-items:center;min-width:0}
+  .mini-cover{width:42px;height:58px;border-radius:7px;flex:none;box-shadow:inset -3px 0 0 rgba(0,0,0,.14)}
+  .loan-text{min-width:0}
+  .loan-text strong{display:block;font-size:14.5px;line-height:1.3}
+  .loan-author{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .loan-dates{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+  .loan-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+  .loan-actions{display:flex;gap:7px}
+
+  /* ---------- Admin ---------- */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat b{display:block;font-size:27px;font-family:Georgia,serif;line-height:1.1}
+  .stat span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.07em}
+  .stat.alert b{color:var(--danger)}
+  .table-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
+  thead th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--muted);padding:12px 14px;background:#f2efe7;
+    border-bottom:1px solid var(--line);white-space:nowrap;font-weight:700;
+  }
+  tbody td{padding:10px 14px;border-bottom:1px solid #f2eee5;vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#faf8f2}
+  .cellbook{display:flex;align-items:center;gap:11px;min-width:0}
+  .cellbook strong{display:block;font-size:13.5px;line-height:1.25}
+  .cellbook span{display:block;font-size:12px;color:var(--muted)}
+  .num{text-align:center}
+  .mono-sm{font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .actions{text-align:right;white-space:nowrap}
+  .actions .btn{margin-left:6px}
+
+  /* ---------- Empty state ---------- */
+  .empty{
+    text-align:center;padding:64px 20px;
+    background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .empty h3{margin:0 0 6px;font-size:19px}
+  .empty p{margin:0;font-size:13.5px;color:var(--muted)}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(22,36,31,.46);backdrop-filter:blur(3px);
+    display:grid;place-items:center;padding:20px;
+    animation:fade .15s ease;
+  }
+  .modal{
+    background:var(--surface);border-radius:18px;width:min(480px,100%);
+    max-height:90vh;overflow:auto;
+    box-shadow:0 28px 70px -24px rgba(0,0,0,.55);
+    animation:pop .18s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 0}
+  .modal-head h3{margin:0;font-size:19px}
+  .modal-body{padding:16px 20px}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:0 20px 20px}
+  .bookline{display:flex;gap:12px;align-items:center;padding:12px;background:#f7f4ec;border-radius:12px;margin-bottom:16px}
+  .bookline strong{display:block;font-size:14.5px;line-height:1.3}
+  .bookline span{font-size:12.5px;color:var(--muted)}
+  .field{display:block;margin-bottom:14px}
+  .field > span{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:#44544e;letter-spacing:.02em}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;border-radius:10px;
+    border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:14px;outline:none;color:var(--ink);transition:.15s;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{
+    border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,107,88,.13);
+  }
+  .field textarea{resize:vertical;min-height:68px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .due-preview{
+    margin:2px 0 0;font-size:13px;color:var(--muted);
+    background:#eef4f0;border:1px dashed #c9ddd3;padding:10px 12px;border-radius:10px;
+  }
+  .due-preview b{color:#1f6b52}
+  .hint{font-size:12.5px;color:var(--muted);margin:0}
+
+  /* ---------- Toasts ---------- */
+  #toasts{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+    z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center;
+    pointer-events:none;
+  }
+  .toast{
+    background:#16241f;color:#fff;padding:11px 18px;border-radius:11px;
+    font-size:13.5px;font-weight:600;
+    box-shadow:0 14px 34px -12px rgba(0,0,0,.6);
+    animation:slideUp .22s ease;max-width:88vw;text-align:center;
+  }
+  .toast.ok{background:#1f6b52}
+  .toast.error{background:var(--danger)}
+
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  @media (max-width:640px){
+    main{padding:20px 16px 60px}
+    .topbar{padding:10px 16px;gap:12px}
+    .tabs{width:100%;margin-left:0;justify-content:space-between}
+    .tab{flex:1;justify-content:center;padding:8px 6px}
+    .loan{grid-template-columns:1fr}
+    .loan-right{justify-content:space-between}
+    .view-head h2{font-size:22px}
+    .row2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>Athenaeum</h1>
+      <p>Library Manager</p>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="catalog">Catalog</button>
+    <button class="tab" data-view="loans">Loans <span class="pill hidden" id="loanCount">0</span></button>
+    <button class="tab" data-view="admin">Admin</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ CATALOG ============ -->
+  <section id="view-catalog" class="view">
+    <div class="view-head">
+      <div>
+        <h2>Book Catalog</h2>
+        <p class="sub" id="catalogSub"></p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input id="searchInput" type="search" placeholder="Search by title, author, ISBN or genre…" autocomplete="off">
+      </div>
+      <select id="genreSelect" aria-label="Filter by genre"></select>
+      <select id="sortSelect" aria-label="Sort books">
+        <option value="title">Sort: Title</option>
+        <option value="author">Sort: Author</option>
+        <option value="year">Sort: Newest</option>
+        <option value="available">Sort: Most available</option>
+      </select>
+      <div class="segmented" id="availFilter">
+        <button data-f="all" class="active">All</button>
+        <button data-f="available">Available</button>
+        <button data-f="out">On loan</button>
+      </div>
+    </div>
+
+    <div id="bookGrid" class="grid"></div>
+    <div id="emptyCatalog" class="empty hidden">
+      <h3>No books match your search</h3>
+      <p>Try a different keyword or clear the filters.</p>
+    </div>
+  </section>
+
+  <!-- ============ LOANS ============ -->
+  <section id="view-loans" class="view hidden">
+    <div class="view-head">
+      <div>
+        <h2>Loans</h2>
+        <p class="sub" id="loansSub"></p>
+      </div>
+      <div class="segmented" id="loanFilter">
+        <button data-f="active" class="active">Active</button>
+        <button data-f="overdue">Overdue</button>
+        <button data-f="returned">Returned</button>
+        <button data-f="all">All</button>
+      </div>
+    </div>
+    <div id="loanList"></div>
+    <div id="emptyLoans" class="empty hidden">
+      <h3>Nothing here yet</h3>
+      <p>Check out a book from the catalog to see it listed.</p>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="view-admin" class="view hidden">
+    <div class="view-head">
+      <div>
+        <h2>Admin Panel</h2>
+        <p class="sub">Manage the catalog, copies and stock levels.</p>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn ghost" id="resetBtn">Reset demo data</button>
+        <button class="btn primary" id="addBookBtn">+ Add book</button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Genre</th>
+            <th class="num">Year</th>
+            <th>ISBN</th>
+            <th class="num">Copies</th>
+            <th class="num">Available</th>
+            <th class="num">On loan</th>
+            <th class="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="adminBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toasts"></div>
+
+<script>
+/* =========================================================
+   Utilities
+   ========================================================= */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
+  { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]
+));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => fmtDate(new Date());
+
+function addDays(iso, n) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + n);
+  return fmtDate(dt);
+}
+function daysBetween(a, b) { // b - a, in whole days
+  const [y1, m1, d1] = a.split('-').map(Number);
+  const [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000);
+}
+function prettyDate(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    month: 'short', day: 'numeric', year: 'numeric'
+  });
+}
+
+/* =========================================================
+   State + persistence
+   ========================================================= */
+const KEY = 'athenaeum.library.v1';
+
+const state = {
+  books: [],
+  loans: [],
+  view: 'catalog',
+  q: '',
+  genre: 'all',
+  avail: 'all',
+  sort: 'title',
+  loanFilter: 'active'
+};
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ books: state.books, loans: state.loans }));
+  } catch (e) { /* storage may be unavailable */ }
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.books) && Array.isArray(d.loans)) {
+        state.books = d.books;
+        state.loans = d.loans;
+        return;
+      }
+    }
+  } catch (e) { /* fall through to seed */ }
+  seed();
+}
+
+function seed() {
+  const t = todayStr();
+  state.books = [
+    { id:'b01', title:'The Name of the Wind', author:'Patrick Rothfuss', isbn:'9780756404741', genre:'Fantasy', year:2007, copies:3,
+      desc:'The riveting first-person narrative of Kvothe, a young man who grows to be one of the most notorious wizards his world has ever seen.' },
+    { id:'b02', title:'Project Hail Mary', author:'Andy Weir', isbn:'9780593135204', genre:'Science Fiction', year:2021, copies:2,
+      desc:'A lone astronaut must save the Earth from disaster in this irresistible interstellar adventure.' },
+    { id:'b03', title:'Sapiens', author:'Yuval Noah Harari', isbn:'9780062316097', genre:'History', year:2011, copies:4,
+      desc:'A brief history of humankind, from the emergence of Homo sapiens to the present day.' },
+    { id:'b04', title:'The Silent Patient', author:'Alex Michaelides', isbn:'9781250301697', genre:'Thriller', year:2019, copies:1,
+      desc:'A psychological thriller about a woman who shoots her husband and then never speaks another word.' },
+    { id:'b05', title:'Educated', author:'Tara Westover', isbn:'9780399590504', genre:'Memoir', year:2018, copies:2,
+      desc:'A memoir about a young girl who, kept out of school, leaves her survivalist family and goes on to earn a PhD.' },
+    { id:'b06', title:'Dune', author:'Frank Herbert', isbn:'9780441013593', genre:'Science Fiction', year:1965, copies:3,
+      desc:'Set on the desert planet Arrakis, a stunningly original novel of adventure, prophecy and politics.' },
+    { id:'b07', title:'Pride and Prejudice', author:'Jane Austen', isbn:'9780141439518', genre:'Classic', year:1813, copies:5,
+      desc:'The story of Elizabeth Bennet and Mr Darcy — a sparkling comedy of manners and misunderstanding.' },
+    { id:'b08', title:'Thinking, Fast and Slow', author:'Daniel Kahneman', isbn:'9780374533557', genre:'Psychology', year:2011, copies:2,
+      desc:'An exploration of the two systems that drive the way we think, decide and judge.' },
+    { id:'b09', title:'The Midnight Library', author:'Matt Haig', isbn:'9780525559474', genre:'Fiction', year:2020, copies:3,
+      desc:'Between life and death there is a library of infinite books — each one a life you could have lived.' },
+    { id:'b10', title:'Atomic Habits', author:'James Clear', isbn:'9780735211292', genre:'Self-Help', year:2018, copies:4,
+      desc:'An easy and proven way to build good habits and break bad ones, one tiny change at a time.' },
+    { id:'b11', title:'The Hobbit', author:'J.R.R. Tolkien', isbn:'9780547928227', genre:'Fantasy', year:1937, copies:2,
+      desc:'Bilbo Baggins is swept into a quest to reclaim the lost Dwarf Kingdom of Erebor from the dragon Smaug.' },
+    { id:'b12', title:'A Brief History of Time', author:'Stephen Hawking', isbn:'9780553380163', genre:'Science', year:1988, copies:2,
+      desc:'From the Big Bang to black holes — a landmark exploration of the universe and our place in it.' }
+  ];
+
+  state.loans = [
+    { id:'l01', bookId:'b01', name:'Maya Chen',    email:'maya@example.com',  borrowed:addDays(t,-10), due:addDays(t,4),   returned:null },
+    { id:'l02', bookId:'b04', name:'Owen Pike',    email:'owen@example.com',  borrowed:addDays(t,-20), due:addDays(t,-6),  returned:null },
+    { id:'l03', bookId:'b07', name:'Priya Raman',  email:'priya@example.com', borrowed:addDays(t,-5),  due:addDays(t,9),   returned:null },
+    { id:'l04', bookId:'b10', name:'Sam Okafor',   email:'sam@example.com',   borrowed:addDays(t,-30), due:addDays(t,-16), returned:addDays(t,-20) }
+  ];
+  save();
+}
+
+/* =========================================================
+   Derived helpers
+   ========================================================= */
+const getBook = id => state.books.find(b => b.id === id);
+const activeLoansFor = id => state.loans.filter(l => l.bookId === id && !l.returned);
+const availCount = b => b.copies - activeLoansFor(b.id).length;
+
+const GENRE_HUE = {
+  'Fantasy': 268, 'Science Fiction': 202, 'History': 32, 'Thriller': 355,
+  'Memoir': 335, 'Classic': 152, 'Psychology': 225, 'Fiction': 18,
+  'Self-Help': 45, 'Science': 188, 'General': 210
+};
+
+function coverStyle(b) {
+  let hue = GENRE_HUE[b.genre];
+  if (hue === undefined) {
+    let h = 0;
+    for (const c of (b.genre || b.title || 'x')) h = (h * 31 + c.charCodeAt(0)) % 360;
+    hue = h;
+  }
+  return `background:linear-gradient(150deg,hsl(${hue} 42% 40%),hsl(${(hue + 45) % 360} 46% 21%))`;
+}
+
+function monogram(title) {
+  const stop = ['the', 'a', 'an', 'of', 'and', 'to', 'in', 'on'];
+  const words = String(title || '')
+    .replace(/[^\w\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w && !stop.includes(w.toLowerCase()));
+  return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase() || '?';
+}
+
+/* =========================================================
+   Toasts & modals
+   ========================================================= */
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity .25s, transform .25s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(8px)';
+    setTimeout(() => el.remove(), 260);
+  }, 2800);
+}
+
+function openModal(html) {
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="overlay"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const overlay = root.querySelector('.overlay');
+  overlay.addEventListener('mousedown', e => { if (e.target === overlay) closeModal(); });
+  root.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModal));
+  document.body.style.overflow = 'hidden';
+  return root;
+}
+
+function closeModal() {
+  $('#modalRoot').innerHTML = '';
+  document.body.style.overflow = '';
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function render() {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.view === state.view));
+  $$('.view').forEach(v => v.classList.toggle('hidden', v.id !== 'view-' + state.view));
+
+  const active = state.loans.filter(l => !l.returned);
+  const overdue = active.filter(l => l.due < todayStr());
+  const pill = $('#loanCount');
+  pill.textContent = active.length;
+  pill.classList.toggle('hidden', active.length === 0);
+  pill.classList.toggle('alert', overdue.length > 0);
+
+  if (state.view === 'catalog') renderCatalog();
+  if (state.view === 'loans') renderLoans();
+  if (state.view === 'admin') renderAdmin();
+}
+
+/* ---------- Catalog ---------- */
+function syncGenres() {
+  const sel = $('#genreSelect');
+  const genres = [...new Set(state.books.map(b => b.genre))].sort();
+  const sig = genres.join('|');
+  if (sel.dataset.sig !== sig) {
+    sel.dataset.sig = sig;
+    sel.innerHTML = `<option value="all">All genres</option>` +
+      genres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  }
+  if (!genres.includes(state.genre)) state.genre = 'all';
+  sel.value = state.genre;
+}
+
+function visibleBooks() {
+  const q = state.q.trim().toLowerCase();
+  const list = state.books.filter(b => {
+    if (q) {
+      const hay = `${b.title} ${b.author} ${b.isbn} ${b.genre}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (state.genre !== 'all' && b.genre !== state.genre) return false;
+    const av = availCount(b);
+    if (state.avail === 'available' && av <= 0) return false;
+    if (state.avail === 'out' && av > 0) return false;
+    return true;
+  });
+
+  const cmp = {
+    title:     (a, b) => a.title.localeCompare(b.title),
+    author:    (a, b) => a.author.localeCompare(b.author),
+    year:      (a, b) => b.year - a.year,
+    available: (a, b) => availCount(b) - availCount(a) || a.title.localeCompare(b.title)
+  }[state.sort];
+
+  return list.sort(cmp);
+}
+
+function bookCardHTML(b) {
+  const av = availCount(b);
+  const status = av > 0
+    ? `<span class="chip ok">${av} of ${b.copies} available</span>`
+    : `<span class="chip danger">All ${b.copies} on loan</span>`;
+
+  return `
+  <article class="card">
+    <div class="cover" style="${coverStyle(b)}">
+      <span class="mono">${esc(monogram(b.title))}</span>
+      <span class="cover-genre">${esc(b.genre)}</span>
+    </div>
+    <div class="card-body">
+      <h3 class="card-title">${esc(b.title)}</h3>
+      <p class="card-author">${esc(b.author)}</p>
+      <p class="card-desc">${esc(b.desc || '')}</p>
+      <div class="card-meta">${b.year}<span class="dot">·</span>${esc(b.isbn)}</div>
+      <div class="card-foot">
+        ${status}
+        <button class="btn primary sm" data-borrow="${b.id}" ${av > 0 ? '' : 'disabled'}>Borrow</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderCatalog() {
+  syncGenres();
+  $$('#availFilter button').forEach(b => b.classList.toggle('active', b.dataset.f === state.avail));
+  $('#sortSelect').value = state.sort;
+
+  const list = visibleBooks();
+  $('#bookGrid').innerHTML = list.map(bookCardHTML).join('');
+  $('#emptyCatalog').classList.toggle('hidden', list.length > 0);
+
+  const totalTitles = state.books.length;
+  const availTitles = state.books.filter(b => availCount(b) > 0).length;
+  const shown = list.length === totalTitles ? '' : ` · showing ${list.length}`;
+  $('#catalogSub').textContent =
+    `${totalTitles} titles · ${availTitles} available to borrow${shown}`;
+}
+
+/* ---------- Loans ---------- */
+function loanCardHTML(l) {
+  const b = getBook(l.bookId) || { title: 'Removed book', author: '—', genre: 'General' };
+  const t = todayStr();
+
+  let chip, cls;
+  if (l.returned) {
+    chip = `Returned ${prettyDate(l.returned)}`; cls = 'muted';
+  } else {
+    const d = daysBetween(l.due, t); // > 0 means overdue
+    if (d > 0)       { chip = `Overdue by ${d} day${d === 1 ? '' : 's'}`; cls = 'danger'; }
+    else if (d === 0){ chip = 'Due today'; cls = 'warn'; }
+    else             { chip = `Due in ${-d} day${-d === 1 ? '' : 's'}`; cls = 'ok'; }
+  }
+
+  const actions = l.returned ? '' : `
+    <button class="btn ghost sm" data-renew="${l.id}">Renew</button>
+    <button class="btn primary sm" data-return="${l.id}">Return</button>`;
+
+  return `
+  <div class="loan">
+    <div class="loan-main">
+      <div class="mini-cover" style="${coverStyle(b)}"></div>
+      <div class="loan-text">
+        <strong>${esc(b.title)}</strong>
+        <span class="loan-author">${esc(b.author)}</span>
+        <div class="loan-dates">
+          <span>${esc(l.name)}</span><span class="dot">·</span>
+          <span>Borrowed ${prettyDate(l.borrowed)}</span><span class="dot">·</span>
+          <span>Due ${prettyDate(l.due)}</span>
+        </div>
+      </div>
+    </div>
+    <div class="loan-right">
+      <span class="chip ${cls}">${chip}</span>
+      <div class="loan-actions">${actions}</div>
+    </div>
+  </div>`;
+}
+
+function renderLoans() {
+  $$('#loanFilter button').forEach(b => b.classList.toggle('active', b.dataset.f === state.loanFilter));
+
+  const t = todayStr();
+  const f = state.loanFilter;
+  let list = state.loans.slice();
+
+  if (f === 'active')   list = list.filter(l => !l.returned);
+  if (f === 'returned') list = list.filter(l => l.returned);
+  if (f === 'overdue')  list = list.filter(l => !l.returned && l.due < t);
+
+  list.sort((a, b) => {
+    const r = (a.returned ? 1 : 0) - (b.returned ? 1 : 0);
+    if (r !== 0) return r;
+    return a.returned ? b.returned.localeCompare(a.returned) : a.due.localeCompare(b.due);
+  });
+
+  $('#loanList').innerHTML = list.map(loanCardHTML).join('');
+  $('#emptyLoans').classList.toggle('hidden', list.length > 0);
+
+  const active  = state.loans.filter(l => !l.returned).length;
+  const overdue = state.loans.filter(l => !l.returned && l.due < t).length;
+  $('#loansSub').textContent =
+    `${active} active loan${active === 1 ? '' : 's'}` +
+    (overdue ? ` · ${overdue} overdue` : '') +
+    ` · ${state.loans.length} total records`;
+}
+
+/* ---------- Admin ---------- */
+function renderAdmin() {
+  const t = todayStr();
+  const active = state.loans.filter(l => !l.returned);
+  const overdue = active.filter(l => l.due < t);
+  const totalCopies = state.books.reduce((s, b) => s + b.copies, 0);
+  const onLoan = active.length;
+
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${state.books.length}</b><span>Titles</span></div>
+    <div class="stat"><b>${totalCopies}</b><span>Total copies</span></div>
+    <div class="stat"><b>${onLoan}</b><span>On loan</span></div>
+    <div class="stat ${overdue.length ? 'alert' : ''}"><b>${overdue.length}</b><span>Overdue</span></div>
+  `;
+
+  const rows = state.books
+    .slice()
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map(b => {
+      const av = availCount(b);
+      const out = b.copies - av;
+      return `
+      <tr>
+        <td>
+          <div class="cellbook">
+            <div class="mini-cover" style="${coverStyle(b)}"></div>
+            <div>
+              <strong>${esc(b.title)}</strong>
+              <span>${esc(b.author)}</span>
+            </div>
+          </div>
+        </td>
+        <td><span class="chip muted">${esc(b.genre)}</span></td>
+        <td class="num">${b.year}</td>
+        <td class="mono-sm">${esc(b.isbn)}</td>
+        <td class="num">${b.copies}</td>
+        <td class="num">${av > 0 ? `<span class="chip ok">${av}</span>` : `<span class="chip danger">0</span>`}</td>
+        <td class="num">${out}</td>
+        <td class="actions">
+          <button class="btn ghost sm" data-edit="${b.id}">Edit</button>
+          <button class="btn danger sm" data-delete="${b.id}">Remove</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+  $('#adminBody').innerHTML = rows || `<tr><td colspan="8" style="text-align:center;padding:30px;color:#6d7b75">No books yet — add one to get started.</td></tr>`;
+}
+
+/* =========================================================
+   Actions
+   ========================================================= */
+function openBorrowModal(bookId) {
+  const b = getBook(bookId);
+  if (!b) return;
+  if (availCount(b) <= 0) return toast('No copies available to borrow', 'error');
+
+  const t = todayStr();
+  const root = openModal(`
+    <form id="borrowForm">
+      <div class="modal-head">
+        <h3>Check out book</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="bookline">
+          <div class="mini-cover" style="${coverStyle(b)}"></div>
+          <div>
+            <strong>${esc(b.title)}</strong>
+            <span>${esc(b.author)} · ${availCount(b)} of ${b.copies} available</span>
+          </div>
+        </div>
+        <label class="field"><span>Borrower name *</span>
+          <input name="name" required placeholder="e.g. Maya Chen" autocomplete="off">
+        </label>
+        <label class="field"><span>Email (optional)</span>
+          <input name="email" type="email" placeholder="maya@example.com" autocomplete="off">
+        </label>
+        <label class="field"><span>Loan period</span>
+          <select name="days">
+            <option value="7">7 days</option>
+            <option value="14" selected>14 days (standard)</option>
+            <option value="21">21 days</option>
+            <option value="30">30 days</option>
+          </select>
+        </label>
+        <p class="due-preview">Due date: <b id="duePreview">${prettyDate(addDays(t, 14))}</b></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Confirm checkout</button>
+      </div>
+    </form>
+  `);
+
+  const form = root.querySelector('#borrowForm');
+  const preview = root.querySelector('#duePreview');
+
+  form.elements.days.addEventListener('change', () => {
+    preview.textContent = prettyDate(addDays(todayStr(), Number(form.elements.days.value)));
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = form.elements.name.value.trim();
+    if (!name) return toast('Borrower name is required', 'error');
+
+    const fresh = getBook(bookId);
+    if (!fresh || availCount(fresh) <= 0) {
+      closeModal();
+      render();
+      return toast('Sorry — that copy was just taken', 'error');
+    }
+
+    const days = Number(form.elements.days.value) || 14;
+    const borrowed = todayStr();
+    const due = addDays(borrowed, days);
+
+    state.loans.push({
+      id: uid(),
+      bookId,
+      name,
+      email: form.elements.email.value.trim(),
+      borrowed,
+      due,
+      returned: null
+    });
+
+    save();
+    closeModal();
+    render();
+    toast(`"${fresh.title}" checked out to ${name} · due ${prettyDate(due)}`, 'ok');
+  });
+
+  form.elements.name.focus();
+}
+
+function returnLoan(id) {
+  const l = state.loans.find(x => x.id === id);
+  if (!l || l.returned) return;
+  l.returned = todayStr();
+  save();
+  render();
+  const b = getBook(l.bookId);
+  toast(`Returned "${b ? b.title : 'book'}"`, 'ok');
+}
+
+function renewLoan(id) {
+  const l = state.loans.find(x => x.id === id);
+  if (!l || l.returned) return;
+  const base = l.due > todayStr() ? l.due : todayStr();
+  l.due = addDays(base, 14);
+  save();
+  render();
+  toast(`Renewed — new due date ${prettyDate(l.due)}`, 'ok');
+}
+
+function openBookModal(bookId) {
+  const editing = Boolean(bookId);
+  const b = editing ? getBook(bookId) : {
+    title: '', author: '', isbn: '', genre: '', year: new Date().getFullYear(),
+    copies: 1, desc: ''
+  };
+  if (!b) return;
+
+  const genres = [...new Set(state.books.map(x => x.genre))].sort();
+  const onLoan = editing ? activeLoansFor(bookId).length : 0;
+
+  const root = openModal(`
+    <form id="bookForm">
+      <div class="modal-head">
+        <h3>${editing ? 'Edit book' : 'Add a book'}</h3>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field"><span>Title *</span>
+          <input name="title" required value="${esc(b.title)}" placeholder="Book title">
+        </label>
+        <label class="field"><span>Author *</span>
+          <input name="author" required value="${esc(b.author)}" placeholder="Author name">
+        </label>
+        <div class="row2">
+          <label class="field"><span>Genre</span>
+            <input name="genre" list="genreList" value="${esc(b.genre)}" placeholder="e.g. Fantasy">
+          </label>
+          <label class="field"><span>Year</span>
+            <input name="year" type="number" min="0" max="2100" value="${b.year}">
+          </label>
+        </div>
+        <div class="row2">
+          <label class="field"><span>ISBN</span>
+            <input name="isbn" value="${esc(b.isbn)}" placeholder="978…">
+          </label>
+          <label class="field"><span>Copies *</span>
+            <input name="copies" type="number" min="1" max="999" required value="${b.copies}">
+          </label>
+        </div>
+        <label class="field"><span>Description</span>
+          <textarea name="desc" rows="3" placeholder="Short blurb shown on the catalog card">${esc(b.desc)}</textarea>
+        </label>
+        ${editing && onLoan ? `<p class="hint">${onLoan} cop${onLoan === 1 ? 'y is' : 'ies are'} currently on loan — copies can't go below ${onLoan}.</p>` : ''}
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button type="submit" class="btn primary">${editing ? 'Save changes' : 'Add to catalog'}</button>
+      </div>
+    </form>
+    <datalist id="genreList">${genres.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+  `);
+
+  const form = root.querySelector('#bookForm');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+
+    const data = {
+      title:  form.elements.title.value.trim(),
+      author: form.elements.author.value.trim(),
+      genre:  form.elements.genre.value.trim() || 'General',
+      year:   Math.max(0, Math.floor(Number(form.elements.year.value) || new Date().getFullYear())),
+      isbn:   form.elements.isbn.value.trim() || '—',
+      copies: Math.max(1, Math.floor(Number(form.elements.copies.value) || 1)),
+      desc:   form.elements.desc.value.trim()
+    };
+
+    if (!data.title || !data.author) return toast('Title and author are required', 'error');
+
+    if (editing) {
+      const active = activeLoansFor(bookId).length;
+      if (data.copies < active) {
+        return toast(`Copies can't be below ${active} — that many are on loan.`, 'error');
+      }
+      Object.assign(getBook(bookId), data);
+      toast('Book updated', 'ok');
+    } else {
+      state.books.push({ id: uid(), ...data });
+      toast('Book added to the catalog', 'ok');
+    }
+
+    save();
+    closeModal();
+    render();
+  });
+
+  form.elements.title.focus();
+}
+
+function deleteBook(id) {
+  const b = getBook(id);
+  if (!b) return;
+
+  const active = activeLoansFor(id).length;
+  if (active > 0) {
+    return toast(`Cannot remove — ${active} cop${active === 1 ? 'y is' : 'ies are'} currently on loan.`, 'error');
+  }
+  if (!confirm(`Remove "${b.title}" from the catalog?\n\nAll loan history for this title will be deleted.`)) return;
+
+  state.books = state.books.filter(x => x.id !== id);
+  state.loans = state.loans.filter(l => l.bookId !== id);
+  save();
+  render();
+  toast('Book removed', 'ok');
+}
+
+/* =========================================================
+   Event wiring
+   ========================================================= */
+$$('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    state.view = tab.dataset.view;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+$('#searchInput').addEventListener('input', e => {
+  state.q = e.target.value;
+  renderCatalog();
+});
+
+$('#genreSelect').addEventListener('change', e => {
+  state.genre = e.target.value;
+  renderCatalog();
+});
+
+$('#sortSelect').addEventListener('change', e => {
+  state.sort = e.target.value;
+  renderCatalog();
+});
+
+$('#availFilter').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-f]');
+  if (!btn) return;
+  state.avail = btn.dataset.f;
+  renderCatalog();
+});
+
+$('#loanFilter').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-f]');
+  if (!btn) return;
+  state.loanFilter = btn.dataset.f;
+  renderLoans();
+});
+
+$('#addBookBtn').addEventListener('click', () => openBookModal(null));
+
+$('#resetBtn').addEventListener('click', () => {
+  if (!confirm('Reset all books and loans back to the demo data?')) return;
+  localStorage.removeItem(KEY);
+  seed();
+  render();
+  toast('Demo data restored', 'ok');
+});
+
+/* Global delegated actions */
+document.addEventListener('click', e => {
+  const borrow = e.target.closest('[data-borrow]');
+  if (borrow) return openBorrowModal(borrow.dataset.borrow);
+
+  const ret = e.target.closest('[data-return]');
+  if (ret) return returnLoan(ret.dataset.return);
+
+  const ren = e.target.closest('[data-renew]');
+  if (ren) return renewLoan(ren.dataset.renew);
+
+  const edit = e.target.closest('[data-edit]');
+  if (edit) return openBookModal(edit.dataset.edit);
+
+  const del = e.target.closest('[data-delete]');
+  if (del) return deleteBook(del.dataset.delete);
+});
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#modalRoot').innerHTML) closeModal();
+  if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+    e.preventDefault();
+    if (state.view !== 'catalog') { state.view = 'catalog'; render(); }
+    $('#searchInput').focus();
+  }
+});
+
+/* =========================================================
+   Boot
+   ========================================================= */
+load();
+render();
+</script>
+</body>
+</html>

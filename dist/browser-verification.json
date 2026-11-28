@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-28",
+  "environment": "Codex in-app browser; local HTTP server at 127.0.0.1:18948; default viewport approximately 824px wide",
+  "method": "Real controls operated in both unchanged apps; visible results checked after actions. Each retained its own demo data.",
+  "sharedChecks": [
+    {"check":"Search for hawking displays A Brief History of Time", "Codex":true, "DeepSeek":true},
+    {"check":"Borrow a book under Comparison Reader", "Codex":true, "DeepSeek":true},
+    {"check":"Default due date is December 12 for a November 28 checkout", "Codex":true, "DeepSeek":true},
+    {"check":"Active loan remains after page reload", "Codex":true, "DeepSeek":true},
+    {"check":"Return reduces the active-loan count", "Codex":true, "DeepSeek":true},
+    {"check":"Add Comparison Test Book to the catalog", "Codex":true, "DeepSeek":true},
+    {"check":"Edit title to Comparison Revised Book", "Codex":true, "DeepSeek":true},
+    {"check":"Remove the disposable test title", "Codex":true, "DeepSeek":true}
+  ],
+  "additionalDeepSeekCheck": "Renewal changed the test loan due date from December 12 to December 26 before it was returned.",
+  "visualCheck": "Both app layouts, launcher, and comparison report inspected at the default viewport.",
+  "consoleErrorsObserved": {"Codex":0,"DeepSeek":0},
+  "limits": "No mobile-device matrix, formal accessibility audit, cross-browser suite, or browser-load benchmark. Console readings cover the observed checks, not every possible action. Local test data stays in this browser and is not bundled in deployment."
+}

@@ -1,0 +1,203 @@
+{
+  "date": "2026-11-28",
+  "method": "Node.js business-logic tests; identical three-title, five-copy fixture; fixed local date 28 November 2026; DeepSeek actual form submission handlers executed with DOM stubs. UI and performance are evaluated separately.",
+  "requiredTests": 17,
+  "optionalTests": 3,
+  "runs": [
+    {
+      "name": "Codex",
+      "required": [
+        {
+          "name": "Title search",
+          "passed": true
+        },
+        {
+          "name": "Author search",
+          "passed": true
+        },
+        {
+          "name": "Category filter",
+          "passed": true
+        },
+        {
+          "name": "No-result search",
+          "passed": true
+        },
+        {
+          "name": "Availability filter",
+          "passed": true
+        },
+        {
+          "name": "Borrow updates stock",
+          "passed": true
+        },
+        {
+          "name": "Multiple copies for different borrowers",
+          "passed": true
+        },
+        {
+          "name": "Exhausted stock blocks another loan",
+          "passed": true
+        },
+        {
+          "name": "Default fourteen-day due date",
+          "passed": true
+        },
+        {
+          "name": "Return restores stock and records history",
+          "passed": true
+        },
+        {
+          "name": "Persistence serialization/reload",
+          "passed": true
+        },
+        {
+          "name": "Admin adds a book",
+          "passed": true
+        },
+        {
+          "name": "Admin edits a book",
+          "passed": true
+        },
+        {
+          "name": "Admin removes an unborrowed book",
+          "passed": true
+        },
+        {
+          "name": "Active loan prevents deletion",
+          "passed": true
+        },
+        {
+          "name": "Copies cannot fall below active loans",
+          "passed": true
+        },
+        {
+          "name": "Overdue and due-today distinction",
+          "passed": true
+        }
+      ],
+      "robustness": [
+        {
+          "name": "Blocks same borrower borrowing the same title twice",
+          "passed": true
+        },
+        {
+          "name": "Preserves returned loan title after removing its book",
+          "passed": true
+        },
+        {
+          "name": "Rejects malformed saved book records",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "DeepSeek",
+      "required": [
+        {
+          "name": "Title search",
+          "passed": true
+        },
+        {
+          "name": "Author search",
+          "passed": true
+        },
+        {
+          "name": "Category filter",
+          "passed": true
+        },
+        {
+          "name": "No-result search",
+          "passed": true
+        },
+        {
+          "name": "Availability filter",
+          "passed": true
+        },
+        {
+          "name": "Borrow updates stock",
+          "passed": true
+        },
+        {
+          "name": "Multiple copies for different borrowers",
+          "passed": true
+        },
+        {
+          "name": "Exhausted stock blocks another loan",
+          "passed": true
+        },
+        {
+          "name": "Default fourteen-day due date",
+          "passed": true
+        },
+        {
+          "name": "Return restores stock and records history",
+          "passed": true
+        },
+        {
+          "name": "Persistence serialization/reload",
+          "passed": true
+        },
+        {
+          "name": "Admin adds a book",
+          "passed": true
+        },
+        {
+          "name": "Admin edits a book",
+          "passed": true
+        },
+        {
+          "name": "Admin removes an unborrowed book",
+          "passed": true
+        },
+        {
+          "name": "Active loan prevents deletion",
+          "passed": true
+        },
+        {
+          "name": "Copies cannot fall below active loans",
+          "passed": true
+        },
+        {
+          "name": "Overdue and due-today distinction",
+          "passed": true
+        }
+      ],
+      "robustness": [
+        {
+          "name": "Blocks same borrower borrowing the same title twice",
+          "passed": false
+        },
+        {
+          "name": "Preserves returned loan title after removing its book",
+          "passed": false
+        },
+        {
+          "name": "Rejects malformed saved book records",
+          "passed": false
+        }
+      ]
+    }
+  ],
+  "source": {
+    "codex": {
+      "files": 4,
+      "bytes": 36966,
+      "sha256": {
+        "app.js": "ac75f968f2b45c47a35529fbfe152eba15871db2a9c5be84e1b79966a2ffa3f9",
+        "index.html": "8970d9599427d048ce3a57765f4cab0d2f4fda42dbd2e92e79395caf2f814f16",
+        "library.js": "67e70715fe783df989f2d05661e45788082eb7f4f01cd6b1c4bdeb03ccd2463c",
+        "styles.css": "7fd45ad064c060aa7398ff6993d34e02e4a6f52ca560d21b404edf1eb75b35b4"
+      },
+      "baselineCommit": "ad61608c734abc1df6d203ba35abbdb6a879b5f7"
+    },
+    "deepseek": {
+      "files": 1,
+      "bytes": 43310,
+      "sha256": {
+        "index.html": "2913a455d3a41ec89678eaa5bdf9f915dd7ea6129d1e66a40676896930c4a876"
+      }
+    }
+  },
+  "originalDeepSeekSha256": "2913a455d3a41ec89678eaa5bdf9f915dd7ea6129d1e66a40676896930c4a876"
+}

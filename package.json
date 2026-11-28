@@ -1,0 +1,1 @@
+{"name":"library-ai-comparison","type":"module","private":true,"scripts":{"test":"node tests/compare.js","start":"python -m http.server 18948 --bind 127.0.0.1 --directory dist"}}
